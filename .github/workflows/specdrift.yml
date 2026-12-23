@@ -1,0 +1,24 @@
+name: specdrift
+on:
+  schedule: [{ cron: "0 6 * * *" }]
+  workflow_dispatch: {}
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    env:
+      # The "upstream" API. In a real project this is the provider's published spec URL.
+      UPSTREAM: https://raw.githubusercontent.com/vibhorrrrr/specdrift/main/examples/ledgerly/spec-v2.yaml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: vibhorrrrr/specdrift@v0
+        with:
+          spec: ${{ env.UPSTREAM }}
+          exclude: tests/*
+          # The tests talk to a fake Ledgerly server that enforces whichever spec it is given: here, the new one.
+          test-command: >-
+            pip install -q pytest pyyaml &&
+            curl -sSL "$UPSTREAM" -o "$RUNNER_TEMP/upstream.yaml" &&
+            LEDGERLY_SPEC="$RUNNER_TEMP/upstream.yaml" python -m pytest -q -p no:cacheprovider
