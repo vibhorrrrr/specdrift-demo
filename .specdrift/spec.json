@@ -1,81 +1,6 @@
 {
   "components": {
     "schemas": {
-      "Charge": {
-        "properties": {
-          "amount_cents": {
-            "example": 2500,
-            "type": "integer"
-          },
-          "created": {
-            "example": 1766400000,
-            "type": "integer"
-          },
-          "customer_email": {
-            "example": "ana@example.com",
-            "type": "string"
-          },
-          "fee_cents": {
-            "example": 75,
-            "type": "integer"
-          },
-          "id": {
-            "example": "ch_1042",
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "pending",
-              "succeeded",
-              "failed"
-            ],
-            "example": "succeeded",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "amount_cents",
-          "status"
-        ],
-        "type": "object"
-      },
-      "ChargeCreate": {
-        "properties": {
-          "amount_cents": {
-            "example": 2500,
-            "type": "integer"
-          },
-          "customer_email": {
-            "example": "ana@example.com",
-            "type": "string"
-          },
-          "description": {
-            "example": "Order 1042",
-            "type": "string"
-          }
-        },
-        "required": [
-          "amount_cents",
-          "customer_email"
-        ],
-        "type": "object"
-      },
-      "ChargeList": {
-        "properties": {
-          "data": {
-            "items": {
-              "$ref": "#/components/schemas/Charge"
-            },
-            "type": "array"
-          },
-          "has_more": {
-            "example": false,
-            "type": "boolean"
-          }
-        },
-        "type": "object"
-      },
       "Customer": {
         "properties": {
           "email": {
@@ -89,6 +14,93 @@
           "name": {
             "example": "Ana Lima",
             "type": "string"
+          },
+          "phone": {
+            "example": "+49 6421 2821",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "Payment": {
+        "properties": {
+          "amount_minor": {
+            "example": 2500,
+            "type": "integer"
+          },
+          "created": {
+            "example": 1766400000,
+            "type": "integer"
+          },
+          "currency": {
+            "example": "eur",
+            "type": "string"
+          },
+          "id": {
+            "example": "pay_1042",
+            "type": "string"
+          },
+          "receipt_email": {
+            "example": "ana@example.com",
+            "type": "string",
+            "x-renamed-from": "customer_email"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "succeeded",
+              "failed",
+              "refunded"
+            ],
+            "example": "succeeded",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "amount_minor",
+          "status"
+        ],
+        "type": "object"
+      },
+      "PaymentCreate": {
+        "properties": {
+          "amount_minor": {
+            "example": 2500,
+            "type": "integer"
+          },
+          "currency": {
+            "example": "eur",
+            "type": "string"
+          },
+          "description": {
+            "example": "Order 1042",
+            "type": "string"
+          },
+          "receipt_email": {
+            "example": "ana@example.com",
+            "type": "string",
+            "x-renamed-from": "customer_email"
+          }
+        },
+        "required": [
+          "amount_minor",
+          "receipt_email",
+          "currency"
+        ],
+        "type": "object"
+      },
+      "PaymentList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/Payment"
+            },
+            "type": "array"
+          },
+          "has_more": {
+            "example": false,
+            "type": "boolean"
           }
         },
         "type": "object"
@@ -97,91 +109,10 @@
   },
   "info": {
     "title": "Ledgerly API",
-    "version": "1.0.0"
+    "version": "2.0.0"
   },
   "openapi": "3.0.3",
   "paths": {
-    "/charges": {
-      "get": {
-        "operationId": "listCharges",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "limit",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "starting_after",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ChargeList"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "operationId": "createCharge",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ChargeCreate"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Charge"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/charges/{charge_id}": {
-      "get": {
-        "operationId": "getCharge",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "charge_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Charge"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/customers/{customer_id}": {
       "get": {
         "operationId": "getCustomer",
@@ -201,6 +132,89 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Customer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payments": {
+      "get": {
+        "operationId": "listCharges",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "type": "integer"
+            },
+            "x-renamed-from": "limit"
+          },
+          {
+            "in": "query",
+            "name": "starting_after",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentList"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createPayment",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                }
+              }
+            }
+          }
+        },
+        "x-renamed-from": "/charges"
+      }
+    },
+    "/payments/{payment_id}": {
+      "get": {
+        "operationId": "getCharge",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
                 }
               }
             }
